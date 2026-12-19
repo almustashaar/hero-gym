@@ -1,0 +1,1435 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>هيرو جيم — مكتبة الفيديوهات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#080809; --bg2:#0e0e10; --panel:#141416; --panel2:#1a1a1d;
+    --line:#2a2a2e; --line-gold:#4a3d16;
+    --gold:#d4af37; --gold2:#f0d47a; --gold-dim:#9a7f2e;
+    --text:#f6f1e2; --muted:#b8b2a2; --faint:#8a8578;
+    --green:#3ecf7a; --red:#ff6b5e; --amber:#ffb02e;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;min-height:44px}
+  input,select,textarea{min-height:44px}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative; overflow:hidden; text-align:center;
+    padding:38px 18px 26px;
+    background:
+      radial-gradient(560px 260px at 50% -60px, rgba(212,175,55,.22), transparent 65%),
+      repeating-linear-gradient(115deg, rgba(212,175,55,.045) 0 2px, transparent 2px 26px),
+      linear-gradient(180deg,#101012,#080809);
+    border-bottom:1px solid var(--line-gold);
+  }
+  .emblem{
+    width:84px;height:84px;margin:0 auto 10px;border-radius:50%;
+    border:2px solid var(--gold); display:grid;place-items:center;
+    background:radial-gradient(circle at 50% 35%, #23201a, #0c0c0d 70%);
+    box-shadow:0 0 0 6px rgba(212,175,55,.08), 0 10px 30px rgba(0,0,0,.6);
+  }
+  .emblem svg{width:52px;height:52px}
+  .hero h1{
+    margin:0;font-size:clamp(38px,9vw,58px);font-weight:900;letter-spacing:.5px;line-height:1.15;
+    background:linear-gradient(180deg,#f7e29a 0%,var(--gold) 55%,#a8842a 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero .sub{margin:4px 0 0;color:var(--muted);font-size:16px;font-weight:600}
+  .hero .sub b{color:var(--gold2)}
+  .mode-toggle{
+    display:flex;gap:6px;max-width:440px;margin:22px auto 0;padding:6px;
+    background:rgba(0,0,0,.55);border:1px solid var(--line-gold);border-radius:999px;
+  }
+  .mode-toggle button{
+    flex:1;border:0;border-radius:999px;background:transparent;color:var(--muted);
+    font-weight:800;font-size:16px;padding:8px 10px;transition:.2s;
+  }
+  .mode-toggle button.active{
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#171204;
+    box-shadow:0 4px 16px rgba(212,175,55,.35);
+  }
+
+  .wrap{max-width:1060px;margin:0 auto;padding:20px 16px 40px}
+
+  /* ---------- Stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+  .stat{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:12px 8px;text-align:center;
+  }
+  .stat .num{font-size:26px;font-weight:900;color:var(--gold2);line-height:1.1}
+  .stat .lbl{font-size:13px;color:var(--muted);font-weight:700}
+
+  /* ---------- Cards & forms ---------- */
+  .card{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;margin-bottom:16px;
+  }
+  .card.gold-edge{border-color:var(--line-gold)}
+  .card h2{margin:0 0 4px;font-size:20px;font-weight:900;display:flex;align-items:center;gap:9px}
+  .card h2 .ic{color:var(--gold);display:inline-flex}
+  .card h2 .ic svg{width:24px;height:24px}
+  .card .hint{margin:0 0 14px;color:var(--muted);font-size:14px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1 1 160px}
+  .row .grow2{flex:2 1 220px}
+  label.fld{display:block;font-size:13px;font-weight:800;color:var(--gold2);margin-bottom:5px}
+  input[type="text"],input[type="url"],input[type="search"],input[type="tel"],select,textarea{
+    width:100%;background:#0b0b0c;border:1px solid var(--line);border-radius:12px;
+    padding:10px 14px;font-size:16px;color:var(--text);
+  }
+  textarea{resize:vertical;min-height:64px}
+  textarea.code{
+    direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:12px;line-height:1.5;word-break:break-all;color:var(--gold2);
+    background:#0a0906;border-color:var(--line-gold);min-height:58px;
+  }
+  input::placeholder,textarea::placeholder{color:var(--faint)}
+  select{appearance:none}
+  .btn{
+    border:1px solid var(--line-gold);border-radius:12px;padding:10px 18px;
+    background:#1c1a14;color:var(--gold2);font-weight:800;font-size:15px;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.15s;
+  }
+  .btn:hover{border-color:var(--gold)}
+  .btn.primary{
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#171204;border-color:transparent;
+    box-shadow:0 5px 18px rgba(212,175,55,.28);
+  }
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn.danger{background:#241211;border-color:#5a2721;color:#ff9a8f}
+  .btn.green{background:#0f2417;border-color:#1f5a38;color:#7fe6ab}
+  .btn.small{min-height:40px;padding:6px 13px;font-size:14px;border-radius:10px}
+  .btn.block{width:100%}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .icon-btn{
+    width:44px;height:44px;min-height:44px;border-radius:11px;flex:0 0 auto;
+    border:1px solid var(--line);background:#101012;color:var(--muted);
+    display:grid;place-items:center;padding:0;
+  }
+  .icon-btn svg{width:20px;height:20px}
+  .icon-btn:hover{color:var(--gold2);border-color:var(--line-gold)}
+  .icon-btn.danger:hover{color:#ff9a8f;border-color:#5a2721}
+  .icon-btn.confirm{width:auto;padding:0 12px;color:#ff9a8f;border-color:#5a2721;font-weight:800;font-size:13px}
+
+  /* share switch (button) */
+  .switch{
+    display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);
+    background:#0e0e10;border-radius:999px;padding:5px 12px 5px 6px;min-height:40px;
+    font-size:13px;font-weight:800;color:var(--faint);transition:.15s;
+  }
+  .switch .track{
+    width:40px;height:22px;border-radius:999px;background:#2c2c30;position:relative;flex:0 0 auto;transition:.15s;
+  }
+  .switch .track::after{
+    content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;
+    border-radius:50%;background:#9a958a;transition:.15s;
+  }
+  .switch.on{color:var(--gold2);border-color:var(--line-gold);background:#171410}
+  .switch.on .track{background:linear-gradient(180deg,var(--gold2),var(--gold))}
+  .switch.on .track::after{transform:translateX(-18px);background:#171204}
+
+  /* ---------- Folders ---------- */
+  .section-head{display:flex;align-items:center;gap:12px;margin:24px 0 12px;flex-wrap:wrap}
+  .section-head h2{margin:0;font-size:22px;font-weight:900}
+  .section-head .spacer{flex:1}
+  .section-head input[type="search"]{max-width:280px;flex:1 1 180px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .folder{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:var(--radius);padding:16px;
+    display:flex;flex-direction:column;gap:12px;
+  }
+  .folder.shared{border-color:var(--line-gold);box-shadow:0 0 0 1px rgba(212,175,55,.15)}
+  .folder-head{display:flex;align-items:flex-start;gap:11px}
+  .folder-ic{
+    width:48px;height:48px;flex:0 0 auto;border-radius:13px;display:grid;place-items:center;
+    background:rgba(212,175,55,.1);border:1px solid var(--line-gold);color:var(--gold);
+  }
+  .folder-ic svg{width:27px;height:27px}
+  .folder-title{flex:1;min-width:0}
+  .folder-title h3{margin:0;font-size:18px;font-weight:900;overflow-wrap:anywhere}
+  .folder-title .meta{font-size:13px;color:var(--muted);font-weight:600}
+  .rename-row{display:flex;gap:8px}
+  .rename-row input{flex:1;min-width:0}
+  .share-row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:#0d0d0f;border:1px dashed var(--line);border-radius:12px;padding:8px 12px;
+  }
+  .share-row .lbl{font-size:13px;font-weight:800;color:var(--muted)}
+  .videos{display:flex;flex-direction:column;gap:8px}
+  .video-row{
+    display:flex;align-items:center;gap:10px;background:#0d0d0f;
+    border:1px solid var(--line);border-radius:12px;padding:8px 10px;
+  }
+  .video-row.shared{border-color:var(--line-gold)}
+  .play-btn{
+    width:44px;height:44px;min-height:44px;flex:0 0 auto;border-radius:50%;border:0;padding:0;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#171204;display:grid;place-items:center;
+  }
+  .play-btn svg{width:19px;height:19px;margin-inline-start:2px}
+  .video-info{flex:1;min-width:0}
+  .video-info .t{font-weight:800;font-size:15px;overflow-wrap:anywhere;line-height:1.35}
+  .video-info .s{font-size:12px;color:var(--faint);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .empty{
+    text-align:center;color:var(--muted);border:1px dashed var(--line);
+    border-radius:var(--radius);padding:30px 18px;font-weight:700;background:rgba(255,255,255,.015);
+  }
+  .empty .big{font-size:19px;color:var(--text);font-weight:900;margin-bottom:4px}
+  .no-videos{color:var(--faint);font-size:14px;font-weight:700;text-align:center;padding:8px;border:1px dashed var(--line);border-radius:12px}
+
+  /* ---------- Requests ---------- */
+  .req{
+    display:flex;flex-direction:column;gap:10px;background:#0d0d0f;
+    border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px;
+  }
+  .req-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .avatar{
+    width:44px;height:44px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+    background:rgba(212,175,55,.12);border:1px solid var(--line-gold);
+    color:var(--gold2);font-weight:900;font-size:18px;
+  }
+  .req-who{flex:1;min-width:140px}
+  .req-who .n{font-weight:900;font-size:16px}
+  .req-who .w{font-size:13px;color:var(--muted);font-weight:700}
+  .badge{
+    font-size:12px;font-weight:900;border-radius:999px;padding:4px 12px;border:1px solid;
+    display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  }
+  .badge.pending{color:var(--amber);border-color:#5c4413;background:rgba(255,176,46,.08)}
+  .badge.approved{color:var(--green);border-color:#1f5a38;background:rgba(62,207,122,.08)}
+  .badge.rejected{color:var(--red);border-color:#5a2721;background:rgba(255,107,94,.08)}
+  .badge.locked{color:var(--gold2);border-color:var(--line-gold);background:rgba(212,175,55,.08)}
+  .code-box{display:flex;flex-direction:column;gap:8px}
+  .code-box .cap{font-size:13px;font-weight:800;color:var(--muted)}
+
+  /* ---------- Trainee locked cards ---------- */
+  .lock-card{text-align:center;align-items:center}
+  .lock-ring{
+    width:74px;height:74px;border-radius:50%;display:grid;place-items:center;margin:4px auto 0;
+    border:2px solid var(--line-gold);background:radial-gradient(circle at 50% 35%,#201c12,#0c0c0d 72%);
+    color:var(--gold);
+  }
+  .lock-ring.open{border-color:#1f5a38;color:var(--green)}
+  .lock-ring svg{width:34px;height:34px}
+  .lock-card h3{margin:0;font-size:19px;font-weight:900;overflow-wrap:anywhere}
+  .lock-card .meta{color:var(--muted);font-size:13px;font-weight:700}
+  .lock-card .videos{width:100%;text-align:start}
+  .lock-card .code-box{width:100%;text-align:start}
+
+  /* ---------- How it works ---------- */
+  .how{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+  .how .card{margin:0}
+  .steps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+  .steps li{display:flex;gap:11px;align-items:flex-start;font-size:15px;color:var(--muted);font-weight:600}
+  .steps li b{color:var(--text)}
+  .steps .n{
+    width:28px;height:28px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#171204;font-weight:900;font-size:14px;margin-top:2px;
+  }
+  footer{text-align:center;color:var(--faint);font-size:13px;font-weight:700;padding:26px 16px 8px}
+  footer .gold{color:var(--gold)}
+
+  /* ---------- Player modal & toast ---------- */
+  .modal{
+    position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:16px;
+    background:rgba(0,0,0,.86);backdrop-filter:blur(4px);
+  }
+  .modal.open{display:grid}
+  .modal-box{
+    width:min(880px,100%);background:#101012;border:1px solid var(--line-gold);
+    border-radius:18px;padding:16px;max-height:92vh;overflow:auto;
+  }
+  .modal-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .modal-head h3{margin:0;flex:1;font-size:18px;font-weight:900;overflow-wrap:anywhere}
+  .player-frame{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+  .player-frame iframe,.player-frame video{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .toast{
+    position:fixed;inset-inline:16px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    z-index:60;display:none;justify-content:center;pointer-events:none;
+  }
+  .toast.show{display:flex}
+  .toast .in{
+    background:#1d1a10;border:1px solid var(--gold);color:var(--gold2);
+    font-weight:800;font-size:15px;border-radius:999px;padding:11px 22px;
+    box-shadow:0 10px 30px rgba(0,0,0,.6);text-align:center;max-width:560px;
+  }
+  .hidden{display:none !important}
+
+  /* ---------- Upload ---------- */
+  .upload-box{
+    margin-top:16px;border:1.5px dashed var(--line-gold);border-radius:var(--radius);
+    background:rgba(212,175,55,.045);padding:16px;
+  }
+  .upload-box h3{margin:0 0 4px;font-size:17px;font-weight:900;display:flex;align-items:center;gap:9px}
+  .upload-box h3 .ic{color:var(--gold);display:inline-flex}
+  .upload-box h3 .ic svg{width:23px;height:23px}
+  .upload-box .hint{margin-bottom:12px}
+  .file-pick{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:start;
+    border:1px solid var(--line);background:#0b0b0c;border-radius:12px;padding:12px 14px;
+    font-weight:800;font-size:15px;color:var(--text);min-height:52px;
+  }
+  .file-pick .ic{color:var(--gold);display:inline-flex;flex:0 0 auto}
+  .file-pick .ic svg{width:24px;height:24px}
+  .file-pick .fname{flex:1;min-width:0;overflow-wrap:anywhere;color:var(--muted);font-weight:700;font-size:14px}
+  .file-pick.has-file{border-color:var(--line-gold)}
+  .file-pick.has-file .fname{color:var(--gold2)}
+  .progress{height:12px;border-radius:999px;background:#0b0b0c;border:1px solid var(--line);overflow:hidden;margin-top:12px}
+  .progress .bar{
+    height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,var(--gold-dim),var(--gold2));transition:width .25s;
+  }
+  .upload-status{margin-top:9px;font-size:14px;font-weight:800;color:var(--gold2);min-height:22px}
+  .upload-status.err{color:#ff9a8f}
+  .or-line{display:flex;align-items:center;gap:12px;margin:18px 0 2px;color:var(--faint);font-size:13px;font-weight:900}
+  .or-line::before,.or-line::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  @media (max-width:640px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .how{grid-template-columns:1fr}
+    .grid{grid-template-columns:1fr}
+    .row>*{flex:1 1 100%}
+    .row .btn{flex:1 1 100%}
+    .section-head input[type="search"]{max-width:none}
+    .hero{padding-top:30px}
+    .video-row{flex-wrap:wrap}
+    .video-info{flex:1 1 calc(100% - 118px)}
+    .video-row .switch{order:3;margin-inline-start:54px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;scroll-behavior:auto !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="emblem" aria-hidden="true">
+    <svg viewBox="0 0 64 64" fill="none" stroke="#d4af37" stroke-width="3.4" stroke-linecap="round">
+      <path d="M14 22v20M22 16v32M42 16v32M50 22v20M22 32h20"/>
+    </svg>
+  </div>
+  <h1>هيرو جيم</h1>
+  <p class="sub">مكتبة فيديوهات <b>الكابتن</b> — فولدرات منظمة، ومشاركة مقفولة بموافقة الكابتن</p>
+  <div class="mode-toggle" role="tablist" aria-label="اختيار الوضع">
+    <button id="mode-captain" class="active" data-action="mode" data-mode="captain">أنا الكابتن</button>
+    <button id="mode-trainee" data-action="mode" data-mode="trainee">أنا متدرب</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===================== CAPTAIN ===================== -->
+  <section id="view-captain">
+    <div class="stats" id="stats"></div>
+
+    <div class="card">
+      <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>تنظيم المكتبة</h2>
+      <p class="hint">اعمل فولدر لكل مجموعة تمارين، وارفع الفيديوهات من موبايلك على الموقع مباشرة — من غير يوتيوب. الفيديو بيشتغل جوه الموقع عند المتدرب بعد ما توافقله.</p>
+      <div class="row">
+        <div>
+          <label class="fld" for="new-folder-name">اسم فولدر جديد</label>
+          <input type="text" id="new-folder-name" placeholder="مثال: تمارين الكتف" autocomplete="off">
+        </div>
+        <div style="flex:0 1 190px;align-self:flex-end">
+          <button class="btn primary block" data-action="add-folder">إضافة فولدر</button>
+        </div>
+      </div>
+
+      <div class="upload-box">
+        <h3><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span>ارفع فيديو من موبايلك</h3>
+        <p class="hint">اختار الفولدر، وبعدين اختار الفيديو من معرض الموبايل ودوس «رفع». تقدر تختار أكتر من فيديو مرة واحدة، وكل فيديو لحد 99 ميجا — الرفع على واي فاي أسرع وأوفر من بيانات الموبايل.</p>
+        <div class="row">
+          <div>
+            <label class="fld" for="upload-folder">الفولدر</label>
+            <select id="upload-folder"></select>
+          </div>
+          <div>
+            <label class="fld" for="upload-title">اسم الفيديو (اختياري)</label>
+            <input type="text" id="upload-title" placeholder="سيبه فاضي وهنستخدم اسم الملف" autocomplete="off">
+          </div>
+        </div>
+        <input type="file" id="upload-file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v,.mp4,.mov,.webm,.m4v" multiple class="hidden" aria-label="اختيار فيديو من الموبايل">
+        <button class="file-pick" id="file-pick" data-action="pick-file" style="margin-top:12px">
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></span>
+          <span class="fname" id="file-pick-label">دوس هنا واختار فيديو من المعرض</span>
+        </button>
+        <button class="btn primary block" id="upload-btn" data-action="upload-video" style="margin-top:12px" disabled>رفع الفيديو على الموقع</button>
+        <div class="progress hidden" id="upload-progress" role="progressbar" aria-label="تقدم الرفع" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar" id="upload-bar"></div></div>
+        <div class="upload-status" id="upload-status" role="status" aria-live="polite"></div>
+        <p class="hint" style="margin:6px 0 0">الفيديو بيتحفظ على خدمة تخزين ملفات مجانية (Raiden CDN) وبيشتغل جوه الموقع، ولينكه مش بيظهر لأي متدرب غير بعد موافقتك عليه. خلي نسخة من فيديوهاتك على موبايلك برضه، احتياطي.</p>
+      </div>
+
+      <div class="or-line">أو ضيف فيديو بلينك جاهز</div>
+      <div class="row" style="margin-top:12px">
+        <div>
+          <label class="fld" for="video-folder">الفولدر</label>
+          <select id="video-folder"></select>
+        </div>
+        <div>
+          <label class="fld" for="video-title">اسم الفيديو</label>
+          <input type="text" id="video-title" placeholder="مثال: بنش برس — اليوم الأول" autocomplete="off">
+        </div>
+        <div class="grow2">
+          <label class="fld" for="video-url">لينك الفيديو (جوجل درايف أو لينك مباشر)</label>
+          <input type="url" id="video-url" placeholder="https://drive.google.com/file/d/..." dir="ltr" style="text-align:left" autocomplete="off">
+        </div>
+        <div style="flex:0 1 190px;align-self:flex-end">
+          <button class="btn block" data-action="add-video">إضافة باللينك</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card gold-edge">
+      <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>مشاركة المكتبة مع المتدربين</h2>
+      <p class="hint">حط رقم واتسابك مرة واحدة، وفعّل «المشاركة» على أي فولدر أو فيديو تحت، وبعدين انسخ كود المشاركة وابعته للمتدربين مع لينك الموقع. اللي يستلم الكود هيشوف الفولدرات <b>مقفولة</b>، ويكتب اسمه بس، فطلب الموافقة يوصلك على واتسابك على طول — من غير ما ينسخ أي كود.</p>
+      <label class="fld" for="captain-wa">رقم واتساب الكابتن (طلبات الموافقة هتوصلك عليه)</label>
+      <input type="tel" id="captain-wa" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:left" autocomplete="tel" inputmode="tel">
+      <button class="btn primary block" data-action="copy-share" style="margin-top:12px">نسخ كود مشاركة المكتبة</button>
+      <div class="code-box hidden" id="share-box" style="margin-top:12px">
+        <span class="cap">كود المشاركة — ابعته للمتدربين:</span>
+        <textarea class="code" id="share-code" readonly rows="3" aria-label="كود مشاركة المكتبة"></textarea>
+        <button class="btn small" data-action="copy-text" data-target="share-code">نسخ الكود</button>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <div>
+          <button class="btn block" data-action="copy-backup-cap">نسخ كود حفظ نسختي</button>
+        </div>
+        <div>
+          <button class="btn block" data-action="toggle-restore-cap">استعادة نسخة محفوظة</button>
+        </div>
+      </div>
+      <p class="hint" style="margin:10px 0 0">الموقع مش بيحفظ لوحده: انسخ كود حفظ نسختك وخليه عندك في ملحوظة، والصقه هنا لو فتحت من موبايل تاني عشان مكتبتك ترجع زي ما هي.</p>
+      <div class="code-box hidden" id="backup-cap-box" style="margin-top:12px">
+        <span class="cap">كود حفظ نسخة الكابتن — احفظه عندك ومتبعتهوش لحد:</span>
+        <textarea class="code" id="backup-cap-code" readonly rows="3" aria-label="كود حفظ نسخة الكابتن"></textarea>
+        <button class="btn small" data-action="copy-text" data-target="backup-cap-code">نسخ الكود</button>
+      </div>
+      <div class="hidden" id="restore-cap-box" style="margin-top:12px">
+        <label class="fld" for="restore-cap-input">الصق كود حفظ نسختك</label>
+        <textarea class="code" id="restore-cap-input" rows="3" placeholder="HERO-CAP-..."></textarea>
+        <button class="btn primary block" data-action="restore-cap" style="margin-top:10px">استعادة المكتبة</button>
+      </div>
+    </div>
+
+    <div class="card gold-edge" id="requests-card">
+      <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></span>طلبات الموافقة <span class="badge pending hidden" id="pending-badge"></span></h2>
+      <p class="hint">طلبات المتدربين هتوصلك على واتسابك جاهزة — انسخ كود الطلب من رسالة المتدرب والصقه هنا، ووافق أو ارفض، وبعدين ابعتله كود الرد اللي هيظهر.</p>
+      <label class="fld" for="request-input">الصق كود طلب المتدرب</label>
+      <textarea class="code" id="request-input" rows="2" placeholder="HERO-REQ-..."></textarea>
+      <button class="btn primary block" data-action="import-request" style="margin-top:10px">استلام الطلب</button>
+      <div id="requests-list"></div>
+    </div>
+
+    <div class="section-head">
+      <h2>فولدرات المكتبة</h2>
+      <div class="spacer"></div>
+      <input type="search" id="captain-search" placeholder="دور على فولدر أو فيديو..." aria-label="بحث في المكتبة">
+    </div>
+    <div id="captain-folders"></div>
+  </section>
+
+  <!-- ===================== TRAINEE ===================== -->
+  <section id="view-trainee" class="hidden">
+    <div class="card gold-edge">
+      <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg></span>استلم مكتبة الكابتن</h2>
+      <p class="hint">الصق «كود المشاركة» اللي الكابتن بعتهولك، وهتظهرلك الفولدرات والفيديوهات مقفولة. اكتب اسمك واطلب الموافقة، والطلب هيتبعت للكابتن على واتساب على طول، وهو هيبعتلك كود الرد.</p>
+      <label class="fld" for="share-input">الصق كود المشاركة من الكابتن</label>
+      <textarea class="code" id="share-input" rows="3" placeholder="HERO-SHARE-..."></textarea>
+      <button class="btn primary block" data-action="trainee-import" style="margin-top:10px">فتح المكتبة</button>
+
+      <div style="margin-top:20px">
+        <label class="fld" for="response-input">الصق كود رد الكابتن (الموافقة أو الرفض)</label>
+        <textarea class="code" id="response-input" rows="2" placeholder="HERO-RES-..."></textarea>
+        <button class="btn block" data-action="trainee-apply-response" style="margin-top:10px">تطبيق رد الكابتن</button>
+      </div>
+
+      <div class="row" style="margin-top:16px">
+        <div><button class="btn block" data-action="copy-backup-trn">نسخ كود حفظ نسختي</button></div>
+        <div><button class="btn block" data-action="toggle-restore-trn">استعادة نسخة محفوظة</button></div>
+      </div>
+      <p class="hint" style="margin:10px 0 0">انسخ كود حفظ نسختك وخليه عندك، عشان الفيديوهات اللي الكابتن وافقلك عليها تفضل مفتوحة لو قفلت الموقع ورجعت.</p>
+      <div class="code-box hidden" id="backup-trn-box" style="margin-top:12px">
+        <span class="cap">كود حفظ نسختك — احفظه عندك:</span>
+        <textarea class="code" id="backup-trn-code" readonly rows="3" aria-label="كود حفظ نسخة المتدرب"></textarea>
+        <button class="btn small" data-action="copy-text" data-target="backup-trn-code">نسخ الكود</button>
+      </div>
+      <div class="hidden" id="restore-trn-box" style="margin-top:12px">
+        <label class="fld" for="restore-trn-input">الصق كود حفظ نسختك</label>
+        <textarea class="code" id="restore-trn-input" rows="3" placeholder="HERO-TRN-..."></textarea>
+        <button class="btn primary block" data-action="restore-trn" style="margin-top:10px">استعادة نسختي</button>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h2>مكتبة هيرو جيم</h2>
+      <div class="spacer"></div>
+      <input type="search" id="trainee-search" placeholder="دور على فولدر أو فيديو..." aria-label="بحث في مكتبة المتدرب">
+    </div>
+    <div id="trainee-library"></div>
+  </section>
+
+  <!-- ===================== HOW ===================== -->
+  <div class="how">
+    <div class="card">
+      <h2>الكابتن يعمل إيه؟</h2>
+      <ol class="steps">
+        <li><span class="n">1</span><span><b>ارفع فيديوهاتك من موبايلك</b> على الموقع مباشرة ورتّبها في فولدرات، وفعّل «المشاركة» على الفولدر أو الفيديو اللي عايز تبعته.</span></li>
+        <li><span class="n">2</span><span>حط <b>رقم واتسابك</b>، وانسخ كود المشاركة وابعته للمتدربين مع لينك الموقع.</span></li>
+        <li><span class="n">3</span><span>طلب المتدرب هيوصلك <b>على واتسابك</b> — انسخ كود الطلب من رسالته والصقه في «طلبات الموافقة»، ووافق أو ارفض، وابعته كود الرد.</span></li>
+        <li><span class="n">4</span><span><b>انسخ كود حفظ نسختك</b> واحفظه عندك عشان مكتبتك ما تضيعش.</span></li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>المتدرب يعمل إيه؟</h2>
+      <ol class="steps">
+        <li><span class="n">1</span><span>افتح الموقع، اختار <b>«أنا متدرب»</b>، والصق كود المشاركة اللي الكابتن بعتهولك.</span></li>
+        <li><span class="n">2</span><span>دوس <b>«اطلب موافقة الكابتن»</b> على الفولدر أو الفيديو واكتب اسمك — هيتفتح واتساب والطلب جاهز، دوس إرسال بس.</span></li>
+        <li><span class="n">3</span><span>لما الكابتن يرد، الصق <b>كود الرد</b> — لو وافق الفيديوهات هتفتح على طول.</span></li>
+        <li><span class="n">4</span><span><b>انسخ كود حفظ نسختك</b> واحفظه عندك عشان اللي اتفتح يفضل مفتوح.</span></li>
+      </ol>
+    </div>
+  </div>
+
+  <footer><span class="gold">هيرو جيم</span> — اتمرن زي الأبطال، والباقي على الكابتن 💪</footer>
+</main>
+
+<!-- Player -->
+<div class="modal" id="player-modal" role="dialog" aria-modal="true" aria-labelledby="player-title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="player-title"></h3>
+      <button class="icon-btn" data-action="close-player" aria-label="قفل الفيديو">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="player-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><div class="in" id="toast-text"></div></div>
+
+<script>
+"use strict";
+/* ================= State (in-memory; backup codes carry it between devices) ================= */
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function makeCode(){
+  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "HERO-";
+  for (var i=0;i<4;i++) out += chars[Math.floor(Math.random()*chars.length)];
+  out += "-";
+  for (var j=0;j<4;j++) out += chars[Math.floor(Math.random()*chars.length)];
+  return out;
+}
+function seedFolder(name){ return { id:uid(), name:name, shared:false, code:makeCode(), videos:[] }; }
+
+var captain = {
+  wa: "",
+  folders: [ seedFolder("تمارين الصدر"), seedFolder("تمارين الظهر"), seedFolder("تمارين الرجل") ],
+  requests: []
+};
+var trainee = { items: [], unlockedUrls: {}, captainWa: "" };
+var ui = { mode:"captain", renamingId:null, confirmKey:null, confirmTimer:null,
+           requestFormFor:null, expanded:{} };
+
+/* ================= Encoding helpers ================= */
+function b64e(str){
+  return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function b64d(s){
+  s = s.replace(/-/g,"+").replace(/_/g,"/");
+  while (s.length % 4) s += "=";
+  return decodeURIComponent(escape(atob(s)));
+}
+function pack(prefix, obj){ return prefix + b64e(JSON.stringify(obj)); }
+function unpack(text, prefix){
+  if (!text) return null;
+  var t = String(text).replace(/\s+/g,"");
+  var i = t.indexOf(prefix);
+  if (i < 0) return null;
+  try { return JSON.parse(b64d(t.slice(i + prefix.length))); } catch(e){ return null; }
+}
+function hashStr(str){
+  var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (var i=0;i<str.length;i++){
+    var ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1>>>16), 2246822507) ^ Math.imul(h2 ^ (h2>>>13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2>>>16), 2246822507) ^ Math.imul(h1 ^ (h1>>>13), 3266489909);
+  return (h2>>>0).toString(16) + (h1>>>0).toString(16);
+}
+function prng(seedStr){
+  var h = 1779033703 ^ seedStr.length;
+  for (var i=0;i<seedStr.length;i++){
+    h = Math.imul(h ^ seedStr.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  var a = h >>> 0;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function xorCrypt(text, key){
+  var bytes = new TextEncoder().encode(text);
+  var rand = prng(key), out = new Uint8Array(bytes.length);
+  for (var i=0;i<bytes.length;i++) out[i] = bytes[i] ^ Math.floor(rand()*256);
+  var bin = "";
+  out.forEach(function(b){ bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function xorDecrypt(data, key){
+  var s = data.replace(/-/g,"+").replace(/_/g,"/");
+  while (s.length % 4) s += "=";
+  var bin = atob(s), bytes = new Uint8Array(bin.length);
+  var rand = prng(key);
+  for (var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i) ^ Math.floor(rand()*256);
+  return new TextDecoder().decode(bytes);
+}
+
+/* ================= Small utilities ================= */
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function $(id){ return document.getElementById(id); }
+var toastTimer = null;
+function toast(msg){
+  $("toast-text").textContent = msg;
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ $("toast").classList.remove("show"); }, 3400);
+}
+function copyText(text, okMsg){
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast(okMsg); }
+    catch(e){ toast("انسخ الكود يدوي من الخانة اللي ظهرت"); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+  } else fallback();
+}
+function findFolder(id){ return captain.folders.filter(function(f){ return f.id===id; })[0] || null; }
+function findCaptainItem(id){
+  var f = findFolder(id);
+  if (f) return { kind:"folder", folder:f, title:f.name, code:f.code };
+  for (var i=0;i<captain.folders.length;i++){
+    var vids = captain.folders[i].videos;
+    for (var j=0;j<vids.length;j++){
+      if (vids[j].id === id) return { kind:"video", folder:captain.folders[i], video:vids[j], title:vids[j].title, code:vids[j].code };
+    }
+  }
+  return null;
+}
+function hostOf(url){
+  try { return new URL(url).hostname.replace(/^www\./,""); } catch(e){ return url; }
+}
+/* Normalize a phone number for wa.me: digits with country code.
+   Egyptian local numbers (01xxxxxxxxx) become 20xxxxxxxxxx. */
+function normalizeWa(raw){
+  var d = String(raw || "").replace(/\D/g, "");
+  if (d.indexOf("00") === 0) d = d.slice(2);
+  if (/^01\d{9}$/.test(d)) d = "20" + d.slice(1);
+  return /^\d{10,15}$/.test(d) ? d : "";
+}
+/* The trainee never handles a code: the request code rides inside a
+   ready-made WhatsApp message to the captain. */
+function requestWaLink(item){
+  if (!trainee.captainWa || !item.reqCode) return "";
+  var msg = "سلام يا كابتن، أنا " + (item.name || "متدرب") +
+    "، عايز أطلب موافقة لفتح " + (item.kind === "folder" ? "فولدر" : "فيديو") +
+    " «" + item.title + "» في هيرو جيم.\n\nكود الطلب (انسخه والصقه في الموقع):\n" + item.reqCode;
+  return "https://wa.me/" + trainee.captainWa + "?text=" + encodeURIComponent(msg);
+}
+
+/* ================= Icons ================= */
+var IC = {
+  folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L8 20l-5 1 1-5z"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none"/></svg>',
+  unlock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.8-1.3"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none"/></svg>',
+  video:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>'
+};
+
+/* ================= Captain rendering ================= */
+function renderStats(){
+  var vids = 0, shared = 0;
+  captain.folders.forEach(function(f){
+    vids += f.videos.length;
+    if (f.shared) shared++;
+    f.videos.forEach(function(v){ if (v.shared) shared++; });
+  });
+  var pending = captain.requests.filter(function(r){ return r.status==="pending"; }).length;
+  $("stats").innerHTML =
+    stat(captain.folders.length,"فولدر") + stat(vids,"فيديو") +
+    stat(shared,"مشاركة مفعّلة") + stat(pending,"طلب مستني ردك");
+  var badge = $("pending-badge");
+  badge.textContent = pending ? pending + " طلب جديد" : "";
+  badge.classList.toggle("hidden", !pending);
+  function stat(n,l){ return '<div class="stat"><div class="num">'+n+'</div><div class="lbl">'+l+'</div></div>'; }
+}
+function renderFolderSelect(){
+  ["video-folder","upload-folder"].forEach(function(selId){
+    var sel = $(selId), prev = sel.value;
+    sel.innerHTML = captain.folders.map(function(f){
+      return '<option value="'+esc(f.id)+'">'+esc(f.name)+'</option>';
+    }).join("") || '<option value="">اعمل فولدر الأول</option>';
+    if (prev && findFolder(prev)) sel.value = prev;
+  });
+}
+function sourceLabel(url){
+  var host = hostOf(url);
+  if (host === "cdn.archio.cloud" || host === "files.catbox.moe") return "مرفوع على الموقع — بيشتغل هنا";
+  if (host === "gofile.io") return "مرفوع — بيفتح في صفحة التشغيل";
+  if (host === "drive.google.com") return "جوجل درايف — بيشتغل هنا";
+  return host;
+}
+function switchBtn(on, action, id, label){
+  return '<button class="switch'+(on?" on":"")+'" data-action="'+action+'" data-id="'+esc(id)+'" aria-pressed="'+on+'" aria-label="'+esc(label)+'">'+
+    '<span class="track" aria-hidden="true"></span>'+(on?"المشاركة مفعّلة":"المشاركة مقفولة")+'</button>';
+}
+function deleteBtn(action, id, key, label){
+  if (ui.confirmKey === key){
+    return '<button class="icon-btn confirm" data-action="'+action+'" data-id="'+esc(id)+'" data-key="'+esc(key)+'">متأكد؟ احذف</button>';
+  }
+  return '<button class="icon-btn danger" data-action="'+action+'" data-id="'+esc(id)+'" data-key="'+esc(key)+'" aria-label="'+esc(label)+'">'+IC.trash+'</button>';
+}
+function renderCaptainFolders(){
+  var q = ($("captain-search").value || "").trim();
+  var box = $("captain-folders");
+  if (!captain.folders.length){
+    box.innerHTML = '<div class="empty"><div class="big">المكتبة فاضية</div>اعمل أول فولدر من فوق وابدأ رتّب فيديوهاتك يا كابتن.</div>';
+    return;
+  }
+  var html = '<div class="grid">';
+  var shown = 0;
+  captain.folders.forEach(function(f){
+    var vids = f.videos.filter(function(v){ return !q || v.title.indexOf(q) >= 0 || f.name.indexOf(q) >= 0; });
+    if (q && f.name.indexOf(q) < 0 && !vids.length) return;
+    shown++;
+    html += '<article class="folder'+(f.shared?" shared":"")+'">';
+    html += '<div class="folder-head"><div class="folder-ic" aria-hidden="true">'+IC.folder+'</div>';
+    if (ui.renamingId === f.id){
+      html += '<div class="folder-title rename-row"><input type="text" id="rename-input" value="'+esc(f.name)+'" aria-label="اسم الفولدر الجديد">'+
+              '<button class="btn small primary" data-action="save-rename" data-id="'+esc(f.id)+'">حفظ</button></div>';
+    } else {
+      html += '<div class="folder-title"><h3>'+esc(f.name)+'</h3><div class="meta">'+f.videos.length+' فيديو</div></div>'+
+              '<button class="icon-btn" data-action="rename-folder" data-id="'+esc(f.id)+'" aria-label="تعديل اسم فولدر '+esc(f.name)+'">'+IC.edit+'</button>'+
+              deleteBtn("delete-folder", f.id, "folder:"+f.id, "حذف فولدر "+f.name);
+    }
+    html += '</div>';
+    html += '<div class="share-row"><span class="lbl">مشاركة الفولدر كله</span>'+
+            switchBtn(f.shared, "toggle-share-folder", f.id, "مشاركة فولدر "+f.name)+'</div>';
+    html += '<div class="videos">';
+    if (!vids.length){
+      html += '<div class="no-videos">'+(f.videos.length ? "مفيش فيديو مطابق للبحث" : "لسه مفيش فيديوهات في الفولدر ده")+'</div>';
+    }
+    vids.forEach(function(v){
+      html += '<div class="video-row'+(v.shared?" shared":"")+'">'+
+        '<button class="play-btn" data-action="play-url" data-url="'+esc(v.url)+'" data-title="'+esc(v.title)+'" aria-label="تشغيل '+esc(v.title)+'">'+IC.play+'</button>'+
+        '<div class="video-info"><div class="t">'+esc(v.title)+'</div><div class="s">'+esc(sourceLabel(v.url))+'</div></div>'+
+        switchBtn(v.shared, "toggle-share-video", v.id, "مشاركة فيديو "+v.title)+
+        deleteBtn("delete-video", v.id, "video:"+v.id, "حذف فيديو "+v.title)+
+      '</div>';
+    });
+    html += '</div></article>';
+  });
+  html += '</div>';
+  box.innerHTML = shown ? html : '<div class="empty"><div class="big">مفيش نتائج</div>جرّب كلمة بحث تانية.</div>';
+}
+function renderRequests(){
+  var box = $("requests-list");
+  if (!captain.requests.length){
+    box.innerHTML = '<div class="no-videos" style="margin-top:14px">لسه مفيش طلبات — أول ما متدرب يطلب فتح فولدر أو فيديو ويبعتلك كود الطلب، الصقه فوق.</div>';
+    return;
+  }
+  box.innerHTML = captain.requests.slice().reverse().map(function(r){
+    var badge = r.status==="pending" ? '<span class="badge pending">مستني قرارك</span>'
+      : r.status==="approved" ? '<span class="badge approved">وافقت ✓</span>'
+      : '<span class="badge rejected">رفضت ✕</span>';
+    var html = '<div class="req"><div class="req-top">'+
+      '<div class="avatar" aria-hidden="true">'+esc((r.name||"؟").trim().charAt(0) || "؟")+'</div>'+
+      '<div class="req-who"><div class="n">'+esc(r.name)+'</div>'+
+      '<div class="w">عايز يفتح '+(r.kind==="folder"?"فولدر":"فيديو")+': '+esc(r.itemTitle)+'</div></div>'+
+      badge +
+      deleteBtn("delete-request", r.id, "req:"+r.id, "حذف الطلب") +
+    '</div>';
+    if (r.status === "pending"){
+      html += '<div class="row"><div><button class="btn green block" data-action="approve" data-id="'+esc(r.id)+'">موافقة ✓</button></div>'+
+              '<div><button class="btn danger block" data-action="reject" data-id="'+esc(r.id)+'">رفض ✕</button></div></div>';
+    } else if (r.responseCode){
+      html += '<div class="code-box"><span class="cap">ابعت كود الرد ده لـ'+esc(r.name)+' واتساب:</span>'+
+        '<textarea class="code" id="res-'+esc(r.id)+'" readonly rows="2" aria-label="كود رد الكابتن">'+esc(r.responseCode)+'</textarea>'+
+        '<button class="btn small" data-action="copy-text" data-target="res-'+esc(r.id)+'">نسخ كود الرد</button></div>';
+    }
+    return html + '</div>';
+  }).join("");
+}
+
+/* ================= Trainee rendering ================= */
+function statusBadge(item){
+  if (item.status==="approved") return '<span class="badge approved">الكابتن وافق ✓ مفتوح</span>';
+  if (item.status==="pending") return '<span class="badge pending">الطلب اتبعت — مستني رد الكابتن</span>';
+  if (item.status==="rejected") return '<span class="badge rejected">الكابتن رفض الطلب</span>';
+  return '<span class="badge locked">مقفول — محتاج موافقة الكابتن</span>';
+}
+function renderTrainee(){
+  var q = ($("trainee-search").value || "").trim();
+  var box = $("trainee-library");
+  if (!trainee.items.length){
+    box.innerHTML = '<div class="empty"><div class="big">لسه مستلمتش المكتبة</div>الصق كود المشاركة اللي الكابتن بعتهولك فوق، وهتظهرلك الفولدرات والفيديوهات هنا.</div>';
+    return;
+  }
+  var html = '<div class="grid">', shown = 0;
+  trainee.items.forEach(function(item){
+    var vids = item.kind==="folder" ? item.videos : [item];
+    var match = !q || item.title.indexOf(q) >= 0 ||
+      vids.some(function(v){ return v.title.indexOf(q) >= 0; });
+    if (!match) return;
+    shown++;
+    var open = item.status === "approved";
+    html += '<article class="folder lock-card'+(open?"":" shared")+'">';
+    html += '<div class="lock-ring'+(open?" open":"")+'" aria-hidden="true">'+(open?IC.unlock:IC.lock)+'</div>';
+    html += '<h3>'+esc(item.title)+'</h3>';
+    html += '<div class="meta">'+(item.kind==="folder" ? "فولدر — "+item.videos.length+" فيديو" : "فيديو")+'</div>';
+    html += statusBadge(item);
+
+    if (!open){
+      if (ui.requestFormFor === item.id){
+        html += '<div style="width:100%;text-align:start">'+
+          '<label class="fld" for="req-name-'+esc(item.id)+'">اسمك (هيوصل للكابتن مع الطلب)</label>'+
+          '<input type="text" id="req-name-'+esc(item.id)+'" placeholder="اكتب اسمك" autocomplete="name" value="'+esc(item.name||"")+'">'+
+          '<button class="btn primary block" data-action="request-send" data-id="'+esc(item.id)+'" style="margin-top:10px">'+
+          (trainee.captainWa ? "ابعت الطلب للكابتن واتساب" : "إنشاء كود الطلب")+'</button>'+
+          (trainee.captainWa ? '<p class="hint" style="margin:8px 0 0">هيتفتح واتساب الكابتن والطلب جاهز — دوس إرسال بس، ومش هتحتاج تنسخ أي كود.</p>' : '')+'</div>';
+      } else if (item.status === "pending" && item.reqCode){
+        if (trainee.captainWa){
+          html += '<p class="hint" style="margin:0">طلبك جاهز عند الكابتن على واتساب — لو لسه ما دوستش إرسال، ابعته من هنا، وبعدين استنى كود الرد منه.</p>'+
+            '<a class="btn primary block" href="'+esc(requestWaLink(item))+'" target="_blank" rel="noopener">ابعت الطلب للكابتن واتساب</a>'+
+            '<button class="btn small block" data-action="request-open" data-id="'+esc(item.id)+'">طلب جديد باسم تاني</button>';
+        } else {
+          html += '<div class="code-box"><span class="cap">ابعت كود الطلب ده للكابتن واتساب، واستنى كود الرد منه:</span>'+
+            '<textarea class="code" id="reqcode-'+esc(item.id)+'" readonly rows="2" aria-label="كود طلب الموافقة">'+esc(item.reqCode)+'</textarea>'+
+            '<button class="btn small" data-action="copy-text" data-target="reqcode-'+esc(item.id)+'">نسخ كود الطلب</button>'+
+            '<button class="btn small" data-action="request-open" data-id="'+esc(item.id)+'">طلب جديد باسم تاني</button></div>';
+        }
+      } else {
+        html += '<button class="btn primary block" data-action="request-open" data-id="'+esc(item.id)+'">'+
+          (item.status==="rejected" ? "اطلب الموافقة تاني" : "اطلب موافقة الكابتن")+'</button>';
+      }
+    } else {
+      var list = item.kind==="folder" ? item.videos : [{ id:item.id, title:item.title }];
+      html += '<div class="videos">';
+      if (!list.length) html += '<div class="no-videos">الفولدر ده فاضي دلوقتي</div>';
+      list.forEach(function(v){
+        var url = trainee.unlockedUrls[v.id];
+        html += '<div class="video-row">'+
+          (url
+            ? '<button class="play-btn" data-action="play-url" data-url="'+esc(url)+'" data-title="'+esc(v.title)+'" aria-label="تشغيل '+esc(v.title)+'">'+IC.play+'</button>'
+            : '<div class="play-btn" style="opacity:.4" aria-hidden="true">'+IC.lock+'</div>')+
+          '<div class="video-info"><div class="t">'+esc(v.title)+'</div>'+
+          '<div class="s">'+(url ? esc(sourceLabel(url)) : "مش متاح")+'</div></div></div>';
+      });
+      html += '</div>';
+    }
+    html += '</article>';
+  });
+  html += '</div>';
+  box.innerHTML = shown ? html : '<div class="empty"><div class="big">مفيش نتائج</div>جرّب كلمة بحث تانية.</div>';
+}
+
+function renderAll(){
+  renderStats(); renderFolderSelect(); renderCaptainFolders(); renderRequests(); renderTrainee();
+}
+
+/* ================= Share package ================= */
+function buildSharePackage(){
+  var items = [];
+  captain.folders.forEach(function(f){
+    if (f.shared){
+      items.push({
+        kind:"folder", id:f.id, title:f.name, chk:hashStr(f.code + "|" + f.id),
+        videos:f.videos.map(function(v){
+          return { id:v.id, title:v.title, enc:xorCrypt(v.url, f.code + "|" + f.id) };
+        })
+      });
+    } else {
+      f.videos.forEach(function(v){
+        if (v.shared){
+          items.push({
+            kind:"video", id:v.id, title:v.title, chk:hashStr(v.code + "|" + v.id),
+            enc:xorCrypt(v.url, v.code + "|" + v.id), videos:[]
+          });
+        }
+      });
+    }
+  });
+  return items;
+}
+
+/* ================= Player ================= */
+function openPlayer(url, title){
+  $("player-title").textContent = title || "فيديو";
+  var body = $("player-body"), vm, drv;
+  if ((drv = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]{10,})/))){
+    body.innerHTML = '<div class="player-frame"><iframe src="https://drive.google.com/file/d/'+esc(drv[1])+'/preview" title="'+esc(title)+'" allow="autoplay; fullscreen" allowfullscreen></iframe></div>';
+  } else if ((vm = url.match(/vimeo\.com\/(\d+)/))){
+    body.innerHTML = '<div class="player-frame"><iframe src="https://player.vimeo.com/video/'+esc(vm[1])+'?autoplay=1" title="'+esc(title)+'" allow="autoplay; fullscreen" allowfullscreen></iframe></div>';
+  } else if (/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url)){
+    body.innerHTML = '<div class="player-frame"><video src="'+esc(url)+'" controls autoplay playsinline preload="metadata"></video></div>';
+  } else if (/gofile\.io\/d\//.test(url)){
+    body.innerHTML = '<p class="hint">الفيديو ده اترفع على التخزين الاحتياطي، وبيشتغل من صفحة التشغيل بتاعته:</p><a class="btn primary block" href="'+esc(url)+'" target="_blank" rel="noopener">افتح صفحة تشغيل الفيديو</a>';
+  } else {
+    body.innerHTML = '<p class="hint">الفيديو ده على لينك خارجي:</p><a class="btn primary block" href="'+esc(url)+'" target="_blank" rel="noopener">افتح الفيديو</a>';
+  }
+  $("player-modal").classList.add("open");
+}
+function closePlayer(){
+  $("player-modal").classList.remove("open");
+  $("player-body").innerHTML = "";
+}
+
+/* ================= Direct upload (phone -> site, no YouTube) =================
+   The file is uploaded from the captain's phone to a free file host and the
+   returned direct link is stored in the library like any other video URL,
+   so it plays inside the site for approved trainees. The link itself stays
+   encrypted inside the share code until the captain approves a request. */
+var MAX_UPLOAD = 99 * 1024 * 1024;
+var uploading = false;
+
+function fmtSize(bytes){
+  if (bytes >= 1024*1024) return (bytes/(1024*1024)).toFixed(1).replace(/\.0$/,"") + " ميجا";
+  return Math.max(1, Math.round(bytes/1024)) + " كيلوبايت";
+}
+function setUploadStatus(msg, isErr){
+  var s = $("upload-status");
+  s.textContent = msg || "";
+  s.classList.toggle("err", !!isErr);
+}
+function setUploadProgress(pct){
+  var box = $("upload-progress");
+  if (pct == null){ box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  box.setAttribute("aria-valuenow", Math.round(pct));
+  $("upload-bar").style.width = Math.max(0, Math.min(100, pct)) + "%";
+}
+function xhrSend(method, url, body, headers, onProgress){
+  return new Promise(function(resolve, reject){
+    var xhr = new XMLHttpRequest();
+    xhr.open(method, url, true);
+    if (headers) Object.keys(headers).forEach(function(k){ xhr.setRequestHeader(k, headers[k]); });
+    xhr.upload.onprogress = function(e){
+      if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total);
+    };
+    xhr.onload = function(){
+      if (xhr.status >= 200 && xhr.status < 300){
+        resolve({ text:(xhr.responseText || "").trim(), etag:xhr.getResponseHeader("ETag") || "" });
+      } else reject(new Error("HTTP " + xhr.status + " " + (xhr.responseText || "").slice(0,120)));
+    };
+    xhr.onerror = function(){ reject(new Error("network error")); };
+    xhr.onabort = function(){ reject(new Error("aborted")); };
+    xhr.send(body);
+  });
+}
+function apiJson(url, payload){
+  return fetch(url, {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify(payload)
+  }).then(function(res){
+    return res.json().catch(function(){ return {}; }).then(function(data){
+      if (!res.ok) throw new Error((data.error && data.error.code) || ("HTTP " + res.status));
+      return data;
+    });
+  });
+}
+/* Raiden CDN (cdn.archio.cloud): free, no account, CORS open, direct URL
+   that streams inline. Verified end-to-end 2026-12-19: plan -> PUT ->
+   complete -> 206 range playback. Max file 99 MiB. */
+function archioUpload(file, onProgress){
+  var ext = (file.name.match(/\.([a-z0-9]+)$/i) || [])[1] || "mp4";
+  var safeName = "hero-" + uid() + "." + ext.toLowerCase();
+  return apiJson("https://cdn.archio.cloud/api/uploads", { filename:safeName, size:file.size })
+    .then(function(plan){
+      var complete;
+      if (plan.mode === "multipart" && Array.isArray(plan.parts)){
+        var parts = [], doneBytes = 0;
+        var chain = Promise.resolve();
+        plan.parts.forEach(function(part){
+          chain = chain.then(function(){
+            var start = (part.partNumber - 1) * plan.partSize;
+            var slice = file.slice(start, start + plan.partSize);
+            return xhrSend("PUT", part.url, slice, null, function(r){
+              onProgress(Math.min(1, (doneBytes + r * slice.size) / file.size));
+            }).then(function(res){ doneBytes += slice.size; parts.push({ partNumber:part.partNumber, etag:res.etag }); });
+          });
+        });
+        complete = chain.then(function(){
+          return { key:plan.key, uploadId:plan.uploadId, parts:parts };
+        });
+      } else {
+        complete = xhrSend("PUT", plan.uploadUrl, file, plan.headers || null, onProgress)
+          .then(function(){ return { key:plan.key }; });
+      }
+      return complete.then(function(body){
+        return apiJson("https://cdn.archio.cloud/api/uploads/complete", body);
+      }).then(function(info){
+        if (!info.url) throw new Error("no url returned");
+        return { url:info.url, hostKey:plan.key, deleteToken:plan.deleteToken || "" };
+      });
+    });
+}
+/* Fallback if the main host is down: Gofile guest upload (no account).
+   Trainees then watch on its player page instead of inside the site. */
+function gofileUpload(file, onProgress){
+  var fd = new FormData();
+  fd.append("file", file);
+  return xhrSend("POST", "https://upload.gofile.io/uploadfile", fd, null, onProgress)
+    .then(function(res){
+      var data = JSON.parse(res.text);
+      var page = data && data.data && data.data.downloadPage;
+      if (!page) throw new Error("no download page returned");
+      return { url:page, hostKey:"", deleteToken:"" };
+    });
+}
+function uploadOneFile(file, onProgress){
+  return archioUpload(file, onProgress).catch(function(){
+    onProgress(0);
+    return gofileUpload(file, onProgress);
+  });
+}
+function deleteHostedFile(video){
+  if (!video || !video.hostKey || !video.deleteToken) return;
+  fetch("https://cdn.archio.cloud/api/files/" + video.hostKey, {
+    method:"DELETE",
+    headers:{ "X-Delete-Token":video.deleteToken }
+  }).catch(function(){});
+}
+function refreshFilePick(){
+  var input = $("upload-file");
+  var files = Array.prototype.slice.call(input.files || []);
+  var label = $("file-pick-label");
+  $("file-pick").classList.toggle("has-file", files.length > 0);
+  $("upload-btn").disabled = !files.length || uploading;
+  if (!files.length){
+    label.textContent = "دوس هنا واختار فيديو من المعرض";
+    return;
+  }
+  var total = files.reduce(function(s,f){ return s + f.size; }, 0);
+  label.textContent = files.length === 1
+    ? files[0].name + " (" + fmtSize(files[0].size) + ")"
+    : files.length + " فيديوهات (" + fmtSize(total) + ")";
+  var tooBig = files.filter(function(f){ return f.size > MAX_UPLOAD; });
+  if (tooBig.length){
+    setUploadStatus("الفيديو «" + tooBig[0].name + "» أكبر من 99 ميجا — قصّره أو قلّل جودته وحاول تاني.", true);
+  } else if (files.some(function(f){ return /\.mov$/i.test(f.name); })){
+    setUploadStatus("ملحوظة: فيديو MOV من الآيفون ممكن ما يشتغلش على بعض موبايلات أندرويد — MP4 أضمن لكل المتدربين.");
+  } else {
+    setUploadStatus("");
+  }
+}
+function startUpload(){
+  if (uploading) return;
+  var folder = findFolder($("upload-folder").value);
+  var files = Array.prototype.slice.call($("upload-file").files || []);
+  if (!folder){ toast("اعمل فولدر الأول عشان ترفع فيه الفيديو"); return; }
+  if (!files.length){ toast("اختار فيديو من المعرض الأول"); return; }
+  var tooBig = files.filter(function(f){ return f.size > MAX_UPLOAD; });
+  if (tooBig.length){
+    setUploadStatus("الفيديو «" + tooBig[0].name + "» أكبر من 99 ميجا — قصّره أو قلّل جودته وحاول تاني.", true);
+    return;
+  }
+  var customTitle = $("upload-title").value.trim();
+  uploading = true;
+  $("upload-btn").disabled = true;
+  $("file-pick").disabled = true;
+  var done = 0, failed = [];
+
+  function next(i){
+    if (i >= files.length){
+      uploading = false;
+      $("file-pick").disabled = false;
+      setUploadProgress(null);
+      $("upload-file").value = "";
+      $("upload-title").value = "";
+      refreshFilePick();
+      renderAll();
+      if (done && !failed.length){
+        setUploadStatus("اترفع " + done + (done === 1 ? " فيديو" : " فيديوهات") + " في فولدر «" + folder.name + "» ✓ فعّل مشاركة الفولدر وانسخ كود المشاركة عشان المتدربين يطلبوا الموافقة.");
+        toast("الفيديو اترفع على الموقع ✓");
+      } else if (done){
+        setUploadStatus("اترفع " + done + "، وفشل: " + failed.join("، ") + " — اختار اللي فشل وحاول تاني على واي فاي.", true);
+      } else {
+        setUploadStatus("الرفع فشل — اتأكد من النت وحاول تاني، ولو الفيديو كبير جرّب على واي فاي.", true);
+        toast("الرفع فشل، حاول تاني");
+      }
+      return;
+    }
+    var file = files[i];
+    var title = (files.length === 1 && customTitle)
+      ? customTitle
+      : file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || "فيديو تمرين";
+    setUploadProgress(0);
+    setUploadStatus("بيرفع «" + title + "» (" + (i+1) + " من " + files.length + ") — متقلقش، سيب الصفحة مفتوحة لحد ما يخلص...");
+    uploadOneFile(file, function(ratio){
+      setUploadProgress(ratio * 100);
+      setUploadStatus("بيرفع «" + title + "» (" + (i+1) + " من " + files.length + ") — " + Math.round(ratio*100) + "%");
+    }).then(function(result){
+      folder.videos.push({ id:uid(), title:title, url:result.url, shared:false, code:makeCode(),
+                           hostKey:result.hostKey || "", deleteToken:result.deleteToken || "" });
+      done++;
+      renderAll();
+      next(i+1);
+    }).catch(function(){
+      failed.push(file.name);
+      next(i+1);
+    });
+  }
+  next(0);
+}
+
+/* ================= Actions ================= */
+function confirmGate(key){
+  if (ui.confirmKey === key){ ui.confirmKey = null; clearTimeout(ui.confirmTimer); return true; }
+  ui.confirmKey = key;
+  clearTimeout(ui.confirmTimer);
+  ui.confirmTimer = setTimeout(function(){ ui.confirmKey = null; renderAll(); }, 3500);
+  renderAll();
+  return false;
+}
+
+document.addEventListener("click", function(e){
+  var el = e.target.closest("[data-action]");
+  if (!el) return;
+  var action = el.getAttribute("data-action");
+  var id = el.getAttribute("data-id");
+
+  if (action === "mode"){
+    ui.mode = el.getAttribute("data-mode");
+    $("mode-captain").classList.toggle("active", ui.mode==="captain");
+    $("mode-trainee").classList.toggle("active", ui.mode==="trainee");
+    $("view-captain").classList.toggle("hidden", ui.mode!=="captain");
+    $("view-trainee").classList.toggle("hidden", ui.mode!=="trainee");
+    window.scrollTo({ top:0, behavior:"smooth" });
+  }
+
+  else if (action === "add-folder"){
+    var name = $("new-folder-name").value.trim();
+    if (!name){ toast("اكتب اسم الفولدر الأول"); $("new-folder-name").focus(); return; }
+    captain.folders.push(seedFolder(name));
+    $("new-folder-name").value = "";
+    renderAll(); toast("اتعمل فولدر «"+name+"» ✓");
+  }
+
+  else if (action === "add-video"){
+    var folder = findFolder($("video-folder").value);
+    var title = $("video-title").value.trim();
+    var url = $("video-url").value.trim();
+    if (!folder){ toast("اعمل فولدر الأول عشان تحط فيه الفيديو"); return; }
+    if (!title){ toast("اكتب اسم الفيديو"); $("video-title").focus(); return; }
+    if (!url){ toast("حط لينك الفيديو"); $("video-url").focus(); return; }
+    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+    if (/(?:youtube\.com|youtu\.be)/i.test(url)){
+      toast("مش هنستخدم يوتيوب — ارفع الفيديو من موبايلك من خانة الرفع اللي فوق");
+      return;
+    }
+    folder.videos.push({ id:uid(), title:title, url:url, shared:false, code:makeCode() });
+    $("video-title").value = ""; $("video-url").value = "";
+    renderAll(); toast("اتضاف «"+title+"» في فولدر «"+folder.name+"» ✓");
+  }
+
+  else if (action === "pick-file"){ $("upload-file").click(); }
+  else if (action === "upload-video"){ startUpload(); }
+
+  else if (action === "toggle-share-folder"){
+    var f = findFolder(id); if (!f) return;
+    f.shared = !f.shared; renderAll();
+    toast(f.shared ? "مشاركة فولدر «"+f.name+"» اتفعّلت — انسخ كود المشاركة وابعته" : "مشاركة فولدر «"+f.name+"» اتقفلت");
+  }
+  else if (action === "toggle-share-video"){
+    var found = findCaptainItem(id); if (!found || !found.video) return;
+    found.video.shared = !found.video.shared; renderAll();
+    toast(found.video.shared ? "مشاركة فيديو «"+found.video.title+"» اتفعّلت" : "مشاركة الفيديو اتقفلت");
+  }
+
+  else if (action === "rename-folder"){ ui.renamingId = id; renderCaptainFolders();
+    var inp = $("rename-input"); if (inp){ inp.focus(); inp.select(); } }
+  else if (action === "save-rename"){
+    var rf = findFolder(id), val = $("rename-input").value.trim();
+    if (rf && val) rf.name = val;
+    ui.renamingId = null; renderAll();
+  }
+
+  else if (action === "delete-folder"){
+    if (!confirmGate(el.getAttribute("data-key"))) return;
+    var df = findFolder(id);
+    if (df) df.videos.forEach(deleteHostedFile);
+    captain.folders = captain.folders.filter(function(f){ return f.id !== id; });
+    renderAll(); toast("الفولدر اتحذف");
+  }
+  else if (action === "delete-video"){
+    if (!confirmGate(el.getAttribute("data-key"))) return;
+    var dv = findCaptainItem(id);
+    if (dv && dv.video) deleteHostedFile(dv.video);
+    captain.folders.forEach(function(f){ f.videos = f.videos.filter(function(v){ return v.id !== id; }); });
+    renderAll(); toast("الفيديو اتحذف");
+  }
+  else if (action === "delete-request"){
+    if (!confirmGate(el.getAttribute("data-key"))) return;
+    captain.requests = captain.requests.filter(function(r){ return r.id !== id; });
+    renderAll(); toast("الطلب اتحذف");
+  }
+
+  else if (action === "play-url"){ openPlayer(el.getAttribute("data-url"), el.getAttribute("data-title")); }
+  else if (action === "close-player"){ closePlayer(); }
+
+  else if (action === "copy-text"){
+    var ta = $(el.getAttribute("data-target"));
+    if (ta){ ta.select(); copyText(ta.value, "الكود اتنسخ ✓ ابعته واتساب"); }
+  }
+
+  else if (action === "copy-share"){
+    var items = buildSharePackage();
+    if (!items.length){ toast("فعّل «المشاركة» على فولدر أو فيديو الأول"); return; }
+    captain.wa = normalizeWa($("captain-wa").value);
+    if (!captain.wa){
+      toast("حط رقم واتسابك الأول عشان طلبات المتدربين توصلك عليه");
+      $("captain-wa").focus(); return;
+    }
+    $("captain-wa").value = captain.wa;
+    var code = pack("HERO-SHARE-", { type:"share", items:items, wa:captain.wa });
+    $("share-code").value = code;
+    $("share-box").classList.remove("hidden");
+    copyText(code, "كود المشاركة اتنسخ ✓ ابعته للمتدربين مع لينك الموقع");
+  }
+  else if (action === "copy-backup-cap"){
+    var bcode = pack("HERO-CAP-", { type:"captain-backup", captain:captain });
+    $("backup-cap-code").value = bcode;
+    $("backup-cap-box").classList.remove("hidden");
+    copyText(bcode, "كود حفظ نسختك اتنسخ ✓ خليه عندك في مكان آمن");
+  }
+  else if (action === "toggle-restore-cap"){ $("restore-cap-box").classList.toggle("hidden"); }
+  else if (action === "restore-cap"){
+    var data = unpack($("restore-cap-input").value, "HERO-CAP-");
+    if (!data || data.type!=="captain-backup" || !data.captain || !Array.isArray(data.captain.folders)){
+      toast("الكود ده مش كود حفظ نسخة كابتن صحيح"); return;
+    }
+    captain = data.captain;
+    if (!Array.isArray(captain.requests)) captain.requests = [];
+    captain.wa = normalizeWa(captain.wa);
+    $("captain-wa").value = captain.wa;
+    $("restore-cap-input").value = "";
+    $("restore-cap-box").classList.add("hidden");
+    renderAll(); toast("مكتبتك رجعت زي ما كانت ✓ أهلاً بيك يا كابتن");
+  }
+
+  else if (action === "import-request"){
+    var req = unpack($("request-input").value, "HERO-REQ-");
+    if (!req || req.type!=="request" || !req.itemId){ toast("الكود ده مش كود طلب صحيح"); return; }
+    var item = findCaptainItem(req.itemId);
+    if (!item){ toast("الطلب ده مش من مكتبتك الحالية — يمكن نسختك مش مستعادة"); return; }
+    var dup = captain.requests.some(function(r){ return r.nonce === req.nonce; });
+    if (dup){ toast("الطلب ده وصلك قبل كده وهو موجود تحت"); return; }
+    captain.requests.push({
+      id:uid(), itemId:req.itemId, kind:item.kind, itemTitle:item.title,
+      name:req.name || "متدرب", nonce:req.nonce, status:"pending", responseCode:""
+    });
+    $("request-input").value = "";
+    renderAll();
+    toast("وصلك طلب من "+(req.name||"متدرب")+" لفتح «"+item.title+"» — وافق أو ارفض تحت");
+    $("requests-card").scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+  else if (action === "approve" || action === "reject"){
+    var r = captain.requests.filter(function(x){ return x.id===id; })[0];
+    if (!r) return;
+    var it = findCaptainItem(r.itemId);
+    if (action === "approve"){
+      if (!it){ toast("الفولدر أو الفيديو ده مش موجود في مكتبتك دلوقتي"); return; }
+      r.status = "approved";
+      r.responseCode = pack("HERO-RES-", { type:"response", itemId:r.itemId, nonce:r.nonce, status:"approved", code:it.code });
+      renderAll();
+      copyText(r.responseCode, "وافقت ✓ كود الرد اتنسخ — ابعته لـ"+r.name);
+    } else {
+      r.status = "rejected";
+      r.responseCode = pack("HERO-RES-", { type:"response", itemId:r.itemId, nonce:r.nonce, status:"rejected" });
+      renderAll();
+      copyText(r.responseCode, "رفضت الطلب — كود الرد اتنسخ، ابعته لـ"+r.name);
+    }
+  }
+
+  /* ---- trainee ---- */
+  else if (action === "trainee-import"){
+    var pkg = unpack($("share-input").value, "HERO-SHARE-");
+    if (!pkg || pkg.type!=="share" || !Array.isArray(pkg.items) || !pkg.items.length){
+      toast("الكود ده مش كود مشاركة صحيح — اتأكد إنك لصقته كامل"); return;
+    }
+    if (pkg.wa) trainee.captainWa = normalizeWa(pkg.wa);
+    pkg.items.forEach(function(newItem){
+      var existing = trainee.items.filter(function(x){ return x.id===newItem.id; })[0];
+      if (existing && existing.chk === newItem.chk){
+        existing.title = newItem.title; existing.videos = newItem.videos || [];
+        if (newItem.enc) existing.enc = newItem.enc;
+      } else if (existing){
+        var idx = trainee.items.indexOf(existing);
+        trainee.items[idx] = freshTraineeItem(newItem);
+      } else {
+        trainee.items.push(freshTraineeItem(newItem));
+      }
+    });
+    $("share-input").value = "";
+    renderTrainee();
+    toast("المكتبة وصلت ✓ الفولدرات مقفولة — اطلب موافقة الكابتن على اللي عايز تفتحه");
+  }
+  else if (action === "request-open"){
+    ui.requestFormFor = id; renderTrainee();
+    var nameInp = $("req-name-" + id); if (nameInp) nameInp.focus();
+  }
+  else if (action === "request-send"){
+    var tItem = trainee.items.filter(function(x){ return x.id===id; })[0];
+    if (!tItem) return;
+    var tName = ($("req-name-" + id).value || "").trim();
+    if (!tName){ toast("اكتب اسمك عشان الكابتن يعرف مين بيطلب"); return; }
+    tItem.name = tName;
+    tItem.nonce = uid();
+    tItem.status = "pending";
+    tItem.reqCode = pack("HERO-REQ-", { type:"request", itemId:tItem.id, kind:tItem.kind, title:tItem.title, name:tName, nonce:tItem.nonce });
+    ui.requestFormFor = null;
+    renderTrainee();
+    var waLink = requestWaLink(tItem);
+    if (waLink){
+      window.open(waLink, "_blank");
+      toast("اتفتح واتساب الكابتن والطلب جاهز ✓ دوس إرسال واستنى رده");
+    } else {
+      copyText(tItem.reqCode, "كود الطلب اتنسخ ✓ ابعته للكابتن واتساب واستنى رده");
+    }
+  }
+  else if (action === "trainee-apply-response"){
+    var raw = $("response-input").value.trim();
+    var res = unpack(raw, "HERO-RES-");
+    if (res && res.type==="response"){
+      applyResponse(res);
+    } else if (/^HERO-[A-Z0-9]{4}-[A-Z0-9]{4}$/i.test(raw.replace(/\s+/g,""))){
+      var codeOnly = raw.replace(/\s+/g,"").toUpperCase(), matched = false;
+      trainee.items.forEach(function(item){
+        if (item.status !== "approved" && hashStr(codeOnly + "|" + item.id) === item.chk){
+          applyResponse({ itemId:item.id, status:"approved", code:codeOnly }); matched = true;
+        }
+      });
+      if (!matched) toast("الكود ده مش بيفتح أي حاجة في مكتبتك");
+    } else {
+      toast("الكود ده مش كود رد صحيح — الصق كود الرد اللي الكابتن بعته كامل");
+    }
+  }
+  else if (action === "copy-backup-trn"){
+    if (!trainee.items.length){ toast("استلم المكتبة الأول وبعدين احفظ نسختك"); return; }
+    var tcode = pack("HERO-TRN-", { type:"trainee-backup", trainee:trainee });
+    $("backup-trn-code").value = tcode;
+    $("backup-trn-box").classList.remove("hidden");
+    copyText(tcode, "كود حفظ نسختك اتنسخ ✓ خليه عندك");
+  }
+  else if (action === "toggle-restore-trn"){ $("restore-trn-box").classList.toggle("hidden"); }
+  else if (action === "restore-trn"){
+    var tdata = unpack($("restore-trn-input").value, "HERO-TRN-");
+    if (!tdata || tdata.type!=="trainee-backup" || !tdata.trainee || !Array.isArray(tdata.trainee.items)){
+      toast("الكود ده مش كود حفظ نسخة متدرب صحيح"); return;
+    }
+    trainee = tdata.trainee;
+    if (!trainee.unlockedUrls) trainee.unlockedUrls = {};
+    $("restore-trn-input").value = "";
+    $("restore-trn-box").classList.add("hidden");
+    renderTrainee(); toast("نسختك رجعت ✓ اللي الكابتن وافقلك عليه مفتوح زي ما هو");
+  }
+});
+
+function freshTraineeItem(newItem){
+  return {
+    kind:newItem.kind, id:newItem.id, title:newItem.title, chk:newItem.chk,
+    enc:newItem.enc || "", videos:newItem.videos || [],
+    status:"locked", name:"", nonce:"", reqCode:""
+  };
+}
+function applyResponse(res){
+  var item = trainee.items.filter(function(x){ return x.id===res.itemId; })[0];
+  if (!item){ toast("رد الكابتن ده على حاجة مش موجودة في مكتبتك — الصق كود المشاركة الأول"); return; }
+  if (res.status === "rejected"){
+    item.status = "rejected"; item.reqCode = "";
+    $("response-input").value = "";
+    renderTrainee();
+    toast("الكابتن رفض طلب فتح «"+item.title+"» — كلمه واطلب تاني لو حابب");
+    return;
+  }
+  if (res.status === "approved" && res.code){
+    if (hashStr(res.code + "|" + item.id) !== item.chk){
+      toast("كود الموافقة ده مش مطابق — اتأكد إنك لصقته كامل"); return;
+    }
+    try {
+      if (item.kind === "folder"){
+        item.videos.forEach(function(v){
+          trainee.unlockedUrls[v.id] = xorDecrypt(v.enc, res.code + "|" + item.id);
+        });
+      } else {
+        trainee.unlockedUrls[item.id] = xorDecrypt(item.enc, res.code + "|" + item.id);
+      }
+    } catch(e){ toast("حصلت مشكلة في فتح الكود — جرّب تلصقه تاني كامل"); return; }
+    item.status = "approved"; item.reqCode = "";
+    $("response-input").value = "";
+    renderTrainee();
+    toast("الكابتن وافق ✓ «"+item.title+"» اتفتح — دوس تشغيل واتمرن يا بطل");
+  }
+}
+
+/* Enter-to-submit + live search + modal close */
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape") closePlayer();
+  if (e.key !== "Enter") return;
+  var id = e.target && e.target.id;
+  if (id === "new-folder-name") document.querySelector('[data-action="add-folder"]').click();
+  else if (id === "video-title" || id === "video-url") document.querySelector('[data-action="add-video"]').click();
+  else if (id === "rename-input") { var b = document.querySelector('[data-action="save-rename"]'); if (b) b.click(); }
+  else if (id && id.indexOf("req-name-") === 0){
+    var btn = document.querySelector('[data-action="request-send"][data-id="'+id.slice(9)+'"]');
+    if (btn) btn.click();
+  }
+});
+$("upload-file").addEventListener("change", refreshFilePick);
+$("captain-wa").addEventListener("input", function(){ captain.wa = normalizeWa(this.value); });
+$("captain-search").addEventListener("input", renderCaptainFolders);
+$("trainee-search").addEventListener("input", renderTrainee);
+$("player-modal").addEventListener("click", function(e){ if (e.target === this) closePlayer(); });
+
+renderAll();
+</script>
+</body>
+</html>
